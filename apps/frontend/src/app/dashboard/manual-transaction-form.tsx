@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import {
   createManualTransactionSchema,
@@ -16,14 +17,13 @@ type ResponseBody = {
   fieldErrors?: FieldErrors<CreateManualTransactionFormValues>;
 };
 
-/** Schema keys → the ids the inputs render, so a 422 moves focus like the client check. */
-const FIELD_ID: Record<keyof CreateManualTransactionFormValues, string> = {
+/** The fields this form renders. `memberId` is not rendered — the handler owns it. */
+const FIELD_ID: Record<Exclude<keyof CreateManualTransactionFormValues, "memberId">, string> = {
   occurredOn: "tanggal-transaksi",
   description: "deskripsi-transaksi",
   direction: "jenis-transaksi",
   amount: "nominal-transaksi",
   categoryId: "kategori-transaksi",
-  memberId: "anggota-transaksi",
 };
 
 function focusFirstInvalid(errors: FieldErrors<CreateManualTransactionFormValues>) {
@@ -34,33 +34,33 @@ function focusFirstInvalid(errors: FieldErrors<CreateManualTransactionFormValues
 }
 
 function initialValues(today: string): CreateManualTransactionFormValues {
+  // No `memberId`: the POST handler attributes the row to the signed-in user, so the
+  // form has nothing to send and no way to spoof an attribution.
   return {
     occurredOn: today,
     description: "",
     direction: "out",
     amount: "",
     categoryId: "",
-    memberId: "",
   };
 }
 
 /**
  * US-21: manual cash / other-bank entry. The direction select makes the sign explicit —
  * "Uang keluar" stores a negative `amountMinor`, "Uang masuk" a positive one — so the
- * user never types a minus sign. Validates with the same schema the handler runs, then
+ * user never types a minus sign. Attribution is not a field: the handler records the
+ * signed-in user as the member. Validates with the same schema the handler runs, then
  * refreshes the server component so the hero, cards and feed re-read D1.
  */
 export function ManualTransactionForm({
   workspaceId,
   today,
   categories,
-  members,
   onSaved,
 }: {
   workspaceId: string;
   today: string;
   categories: { id: string; name: string }[];
-  members: { id: string; name: string }[];
   onSaved: () => void;
 }) {
   const router = useRouter();
@@ -184,15 +184,13 @@ export function ManualTransactionForm({
         hint="Tulis angka rupiah tanpa tanda minus, misalnya 250.000."
         error={errors.amount}
       >
-        <input
+        <MoneyInput
           id="nominal-transaksi"
           name="amount"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="250.000"
           value={values.amount}
-          onChange={(event) => set("amount", event.target.value)}
+          onValueChange={(next) => set("amount", next)}
           aria-invalid={Boolean(errors.amount)}
           aria-describedby={describedBy("nominal-transaksi", {
             hint: true,
@@ -216,25 +214,6 @@ export function ManualTransactionForm({
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-
-      <Field id="anggota-transaksi" label="Anggota" error={errors.memberId}>
-        <select
-          id="anggota-transaksi"
-          name="memberId"
-          value={values.memberId ?? ""}
-          onChange={(event) => set("memberId", event.target.value)}
-          aria-invalid={Boolean(errors.memberId)}
-          aria-describedby={describedBy("anggota-transaksi", { error: errors.memberId })}
-          className={inputClass(errors.memberId)}
-        >
-          <option value="">Tanpa anggota</option>
-          {members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
             </option>
           ))}
         </select>

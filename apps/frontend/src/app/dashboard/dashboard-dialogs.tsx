@@ -17,6 +17,7 @@ import { DetailsForm } from "./details-form";
 import { Icon } from "./dashboard-icons";
 import { InvitePanel } from "./invite-panel";
 import { ManualTransactionForm } from "./manual-transaction-form";
+import { MemberList } from "./member-list";
 
 /**
  * US-07/US-08/US-21 inside the dashboard. The panels own their fetch, validation and
@@ -29,6 +30,7 @@ import { ManualTransactionForm } from "./manual-transaction-form";
  */
 export function DashboardActions({
   workspaceId,
+  workspaceName,
   inviteCode,
   joinPath,
   isOwner,
@@ -36,9 +38,10 @@ export function DashboardActions({
   initialBudget,
   today,
   categories,
-  members,
+  memberList,
 }: {
   workspaceId: string;
+  workspaceName: string;
   inviteCode: string;
   joinPath: string;
   isOwner: boolean;
@@ -46,7 +49,7 @@ export function DashboardActions({
   initialBudget: string;
   today: string;
   categories: { id: string; name: string }[];
-  members: { id: string; name: string }[];
+  memberList: { userId: string; name: string; role: string }[];
 }) {
   const manualDialog = useRef<HTMLDialogElement>(null);
   const inviteDialog = useRef<HTMLDialogElement>(null);
@@ -116,7 +119,6 @@ export function DashboardActions({
             workspaceId={workspaceId}
             today={today}
             categories={categories}
-            members={members}
             onSaved={() => manualDialog.current?.close()}
           />
         </div>
@@ -158,16 +160,23 @@ export function DashboardActions({
         <DialogHeading
           id="pengaturan-judul"
           title="Pengaturan"
-          description="Tanggal pernikahan, target anggaran, dan penghapusan akun."
+          description="Nama workspace, tanggal pernikahan, target anggaran, anggota, dan penghapusan akun."
           onClose={() => settingsDialog.current?.close()}
         />
         <div className="mt-5">
           <DetailsForm
             workspaceId={workspaceId}
+            initialName={workspaceName}
             initialWeddingDate={initialWeddingDate}
             initialBudget={initialBudget}
+            isOwner={isOwner}
           />
-          {settingsOpen ? <DeleteAccountPanel /> : null}
+          {settingsOpen ? (
+            <>
+              <MemberList workspaceId={workspaceId} members={memberList} isOwner={isOwner} />
+              <DeleteAccountPanel />
+            </>
+          ) : null}
         </div>
       </dialog>
     </>

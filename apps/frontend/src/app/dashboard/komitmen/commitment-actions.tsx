@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 
 import { DIALOG_CLASS, DialogHeading } from "@/components/app/dialog";
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_SMALL } from "@/components/app/ui";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { formatRupiah } from "@/core/money";
@@ -199,14 +200,12 @@ export function CommitmentSettlement({
           <FormMessage message={message} />
 
           <Field id={`${prefix}-total`} label="Total kontrak" error={errors.total}>
-            <input
+            <MoneyInput
               id={`${prefix}-total`}
               name="total"
-              type="text"
-              inputMode="numeric"
               autoComplete="off"
               value={values.total}
-              onChange={(event) => set("total", event.target.value)}
+              onValueChange={(next) => set("total", next)}
               aria-invalid={Boolean(errors.total)}
               aria-describedby={describedBy(`${prefix}-total`, { error: errors.total })}
               className={inputClass(errors.total)}
@@ -219,15 +218,13 @@ export function CommitmentSettlement({
             hint="Isi jumlah total yang sudah dibayar setelah pembayaran ini, bukan hanya nominal yang baru. Boleh melebihi total; laporan menampilkan lebihnya apa adanya."
             error={errors.paid}
           >
-            <input
+            <MoneyInput
               id={`${prefix}-paid`}
               name="paid"
-              type="text"
-              inputMode="numeric"
               autoComplete="off"
               placeholder="0"
               value={values.paid ?? ""}
-              onChange={(event) => set("paid", event.target.value)}
+              onValueChange={(next) => set("paid", next)}
               aria-invalid={Boolean(errors.paid)}
               aria-describedby={describedBy(`${prefix}-paid`, {
                 hint: true,

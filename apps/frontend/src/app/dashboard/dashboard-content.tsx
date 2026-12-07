@@ -284,6 +284,7 @@ export async function DashboardContent() {
               <div className="ml-auto flex flex-wrap items-center gap-2">
                 <DashboardActions
                   workspaceId={workspaceId}
+                  workspaceName={account.name}
                   inviteCode={account.inviteCode}
                   joinPath={`/join?code=${encodeURIComponent(account.inviteCode)}`}
                   isOwner={account.role === "owner"}
@@ -298,6 +299,11 @@ export async function DashboardContent() {
                   members={memberRows.map((member) => ({
                     id: member.userId,
                     name: member.name,
+                  }))}
+                  memberList={memberRows.map((member) => ({
+                    userId: member.userId,
+                    name: member.name,
+                    role: member.role,
                   }))}
                 />
               </div>

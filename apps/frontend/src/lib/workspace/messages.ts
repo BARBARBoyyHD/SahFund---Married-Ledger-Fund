@@ -16,4 +16,6 @@ export const WORKSPACE_MESSAGE = {
   invalidCode: "Kode undangan tidak valid.",
   /** US-07/US-52: rotation and invite sending are owner-only. */
   ownerOnly: "Hanya pemilik workspace yang bisa melakukan ini.",
+  /** US-07: the kick target is not a member of this workspace (or is the owner). */
+  memberNotFound: "Anggota tidak ditemukan.",
 } as const;

@@ -22,6 +22,7 @@ type ResponseBody = {
  * input of the same name — leaving focus on the submit button (AGENTS §6).
  */
 const FIELD_ID: Record<keyof UpdateWorkspaceDetailsFormValues, string> = {
+  name: "nama-workspace",
   weddingDate: "tanggal-pernikahan",
   budgetTarget: "target-anggaran",
 };
@@ -34,21 +35,30 @@ function focusFirstInvalid(errors: FieldErrors<UpdateWorkspaceDetailsFormValues>
 }
 
 /**
- * US-08: any member sets or changes the wedding date and the budget target. Validates
- * with the shared schema, posts the raw values (rupiah text; `""` clears), and asks the
- * server component to re-read the row afterwards — no hand-rolled client cache.
+ * US-08: any member sets or changes the wedding date and the budget target. US-07: the
+ * owner also edits the workspace name (`isOwner` hides the field for members; the handler
+ * enforces it regardless). Validates with the shared schema, posts the raw values (rupiah
+ * text; `""` clears), and asks the server component to re-read the row afterwards — no
+ * hand-rolled client cache.
  */
 export function DetailsForm({
   workspaceId,
+  initialName,
   initialWeddingDate,
   initialBudget,
+  isOwner,
 }: {
   workspaceId: string;
+  initialName: string;
   initialWeddingDate: string;
   initialBudget: string;
+  isOwner: boolean;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<UpdateWorkspaceDetailsFormValues>({
+    // A member's form has no name input, so it never carries the key — the server's
+    // conditional owner guard would refuse an accidental rename.
+    name: isOwner ? initialName : undefined,
     weddingDate: initialWeddingDate,
     budgetTarget: initialBudget,
   });
@@ -86,6 +96,7 @@ export function DetailsForm({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          ...(isOwner ? { name: values.name } : {}),
           weddingDate: values.weddingDate,
           budgetTarget: values.budgetTarget,
         }),
@@ -120,6 +131,30 @@ export function DetailsForm({
           </p>
         ) : null}
       </div>
+
+      {isOwner ? (
+        <Field
+          id="nama-workspace"
+          label="Nama workspace"
+          hint="Tampil di dashboard dan laporan. Minimal 2 karakter."
+          error={errors.name}
+        >
+          <input
+            id="nama-workspace"
+            name="name"
+            type="text"
+            autoComplete="off"
+            value={values.name ?? ""}
+            onChange={(event) => set("name")(event.target.value)}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={describedBy("nama-workspace", {
+              hint: true,
+              error: errors.name,
+            })}
+            className={inputClass(errors.name)}
+          />
+        </Field>
+      ) : null}
 
       <Field
         id="tanggal-pernikahan"

@@ -68,16 +68,29 @@ export const joinWorkspaceSchema = z.object({
 
 export const updateWorkspaceDetailsSchema = z
   .object({
+    name: workspaceName.optional(),
     weddingDate: weddingDate.optional(),
     budgetTarget: budgetTarget.optional(),
   })
-  .refine((value) => value.weddingDate !== undefined || value.budgetTarget !== undefined, {
-    message: "Isi tanggal pernikahan atau target anggaran yang ingin diubah.",
-  })
-  .transform((value) => ({
-    weddingDate: value.weddingDate,
-    budgetTargetMinor: value.budgetTarget,
-  }));
+  .refine(
+    (value) =>
+      value.name !== undefined || value.weddingDate !== undefined || value.budgetTarget !== undefined,
+    { message: "Isi nama workspace, tanggal pernikahan, atau target anggaran yang ingin diubah." },
+  )
+  .transform((value) => {
+    // `name` only when the payload carried it, so a date/budget-only update never
+    // touches the name column (the route also owner-gates it).
+    const data: {
+      name?: string;
+      weddingDate: string | null | undefined;
+      budgetTargetMinor: number | null | undefined;
+    } = {
+      weddingDate: value.weddingDate,
+      budgetTargetMinor: value.budgetTarget,
+    };
+    if (value.name !== undefined) data.name = value.name;
+    return data;
+  });
 
 export const inviteSchema = z.object({ email: emailField });
 

@@ -3,11 +3,12 @@ import { after, before, it } from "node:test";
 import { eq } from "drizzle-orm";
 
 import { addUser, startD1 } from "../helpers/d1.ts";
-import { members, workspaces } from "../../src/lib/db/schema.ts";
+import { members, transactions, workspaces } from "../../src/lib/db/schema.ts";
 import { isValidPocketCode } from "../../src/core/pocket-code.ts";
 import {
   createWorkspace,
   joinWorkspace,
+  removeMember,
   rotateInviteCode,
   updateWorkspaceDetails,
 } from "../../src/lib/workspace/workspace-mutations.ts";
@@ -231,4 +232,87 @@ it("sets and changes the wedding date and budget target without touching other c
   assert.equal(row.name, "Tetap");
   assert.equal(row.inviteCode, inviteCode);
   assert.equal(row.ownerId, "u-details");
+});
+
+it("renames the workspace only when the payload carries a name (US-07)", async () => {
+  await addUser(h.binding, "u-rename");
+  const created = await createWorkspace(h.db, "u-rename", { ...empty, name: "Lama" });
+  assert.equal(created.ok, true);
+  const workspaceId = created.ok ? created.id : "";
+
+  await updateWorkspaceDetails(h.db, workspaceId, {
+    name: "Nama Baru",
+    weddingDate: undefined,
+    budgetTargetMinor: undefined,
+  });
+
+  const [row] = await h.db.select().from(workspaces).where(eq(workspaces.id, workspaceId));
+  assert.equal(row.name, "Nama Baru");
+  assert.equal(row.weddingDate, null, "a name-only update touches no other column");
+});
+
+it("removes a member but never the owner, leaves the code, and keeps attributed money (US-07)", async () => {
+  await addUser(h.binding, "u-kick-owner");
+  await addUser(h.binding, "u-kick-member");
+  await addUser(h.binding, "u-kick-stranger");
+
+  const created = await createWorkspace(h.db, "u-kick-owner", { ...empty, name: "Kick" });
+  assert.equal(created.ok, true);
+  const workspaceId = created.ok ? created.id : "";
+  const inviteCode = created.ok ? created.inviteCode : "";
+  assert.equal((await joinWorkspace(h.db, "u-kick-member", inviteCode)).ok, true);
+
+  const [tx] = await h.db
+    .insert(transactions)
+    .values({
+      workspaceId,
+      memberId: "u-kick-member",
+      occurredOn: "2026-12-01",
+      description: "Setoran awal",
+      amountMinor: BigInt(500_000),
+      balanceMinor: BigInt(500_000),
+      direction: "in",
+      source: "manual",
+      dedupeHash: "kick-dedupe-1",
+    })
+    .returning({ id: transactions.id });
+
+  // The owner row and a stranger both answer "nothing deleted" — never the owner row.
+  assert.equal(await removeMember(h.db, workspaceId, "u-kick-owner"), false);
+  assert.equal(await removeMember(h.db, workspaceId, "u-kick-stranger"), false);
+
+  // §4 workspace scoping: a real member of workspace B is not removable through A,
+  // even though their role there is 'member' — the workspaceId predicate decides.
+  await addUser(h.binding, "u-kick-b-owner");
+  await addUser(h.binding, "u-kick-elsewhere");
+  const other = await createWorkspace(h.db, "u-kick-b-owner", { ...empty, name: "Lain" });
+  assert.equal(other.ok, true);
+  const otherId = other.ok ? other.id : "";
+  const otherCode = other.ok ? other.inviteCode : "";
+  assert.equal((await joinWorkspace(h.db, "u-kick-elsewhere", otherCode)).ok, true);
+
+  assert.equal(await removeMember(h.db, workspaceId, "u-kick-elsewhere"), false);
+  assert.deepEqual(
+    (await memberRows(otherId)).map((row) => [row.userId, row.role]).sort(),
+    [
+      ["u-kick-b-owner", "owner"],
+      ["u-kick-elsewhere", "member"],
+    ],
+    "workspace B's membership row survives",
+  );
+
+  assert.equal(await removeMember(h.db, workspaceId, "u-kick-member"), true);
+
+  assert.deepEqual(
+    (await memberRows(workspaceId)).map((row) => [row.userId, row.role]),
+    [["u-kick-owner", "owner"]],
+  );
+
+  const [workspace] = await h.db.select().from(workspaces).where(eq(workspaces.id, workspaceId));
+  assert.equal(workspace.inviteCode, inviteCode, "kicking does not rotate the invite code");
+
+  // D1 always enforces FKs: ON DELETE SET NULL keeps the money row, just unattributed.
+  const [kept] = await h.db.select().from(transactions).where(eq(transactions.id, tx.id));
+  assert.equal(kept.memberId, null);
+  assert.equal(kept.amountMinor, BigInt(500_000));
 });

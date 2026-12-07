@@ -16,12 +16,10 @@ export function ManualEntryDialog({
   workspaceId,
   today,
   categories,
-  members,
 }: {
   workspaceId: string;
   today: string;
   categories: { id: string; name: string }[];
-  members: { id: string; name: string }[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -58,7 +56,6 @@ export function ManualEntryDialog({
             workspaceId={workspaceId}
             today={today}
             categories={categories}
-            members={members}
             onSaved={() => dialog.current?.close()}
           />
         </div>

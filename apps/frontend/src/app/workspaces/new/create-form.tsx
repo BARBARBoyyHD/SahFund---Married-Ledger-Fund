@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
 import { createWorkspaceSchema, type CreateWorkspaceFormValues } from "@/lib/workspace/schema";
@@ -135,15 +136,13 @@ export function CreateWorkspaceForm() {
         hint="Tulis angka rupiah, misalnya 50.000.000."
         error={errors.budgetTarget}
       >
-        <input
+        <MoneyInput
           id="budgetTarget"
           name="budgetTarget"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="50.000.000"
           value={values.budgetTarget ?? ""}
-          onChange={(event) => set("budgetTarget")(event.target.value)}
+          onValueChange={set("budgetTarget")}
           aria-invalid={Boolean(errors.budgetTarget)}
           aria-describedby={describedBy("budgetTarget", {
             hint: true,

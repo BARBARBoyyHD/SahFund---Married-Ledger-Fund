@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { generatePocketCode } from "../../core/pocket-code.ts";
 import { INVITE_LIMIT, allowAttempt } from "../auth/rate-limit.ts";
@@ -144,7 +144,12 @@ export async function updateWorkspaceDetails(
   data: UpdateWorkspaceDetailsData,
 ): Promise<{ ok: boolean }> {
   // Only the columns the payload carries — nothing else in the row changes (US-08).
-  const changes: { weddingDate?: string | null; budgetTargetMinor?: bigint | null } = {};
+  const changes: {
+    name?: string;
+    weddingDate?: string | null;
+    budgetTargetMinor?: bigint | null;
+  } = {};
+  if (data.name !== undefined) changes.name = data.name;
   if (data.weddingDate !== undefined) changes.weddingDate = data.weddingDate;
   if (data.budgetTargetMinor !== undefined) {
     changes.budgetTargetMinor = data.budgetTargetMinor === null ? null : BigInt(data.budgetTargetMinor);
@@ -152,6 +157,28 @@ export async function updateWorkspaceDetails(
 
   await db.update(workspaces).set(changes).where(eq(workspaces.id, workspaceId));
   return { ok: true };
+}
+
+/**
+ * US-07 (owner): remove one membership row. The `role = 'member'` predicate makes the
+ * owner row impossible to delete even if the URL names it — the invariant is the query,
+ * not a prior read. Returns false for a non-member target, which the route answers 404.
+ * The invite code is deliberately left alone: kicking does not rotate it (owner rotates
+ * via the Undang panel); the removed member could rejoin with the same code.
+ */
+export async function removeMember(db: Db, workspaceId: string, userId: string): Promise<boolean> {
+  const deleted = await db
+    .delete(members)
+    .where(
+      and(
+        eq(members.workspaceId, workspaceId),
+        eq(members.userId, userId),
+        eq(members.role, "member"),
+      ),
+    )
+    .returning({ userId: members.userId });
+
+  return deleted.length > 0;
 }
 
 export type InviteOutcome =

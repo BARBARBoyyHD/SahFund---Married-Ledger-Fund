@@ -85,6 +85,46 @@ export function parseRupiahInput(input: string): number | null {
 }
 
 /**
+ * A rupiah form input's live text: only digits survive (a pasted `Rp 1.500.000` or
+ * `1,500,000` normalizes to the same digits), then id-ID grouping (`1500000` →
+ * `1.500.000`). Empty stays empty; leading zeros collapse (`007` → `7`, `000` → `0`) so
+ * the first digit typed is the number. BigInt keeps the grouping exact at any length —
+ * no float touches the text (`parseRupiahInput` still owns the range check).
+ *
+ * A copied amount may carry sen (`1.500.000,00`). Its decimal tail is dropped (whole
+ * rupiah is what this app stores) — but only when the separator is id-ID's comma or the
+ * whole part is already grouped, so deleting a digit (`1.500` → `1.50`) is not read as
+ * sen and silently turned into `1`.
+ */
+export function formatRupiahInput(raw: string): string {
+  const trimmed = raw.trim();
+  const cents = /^(.*)([,.])(\d{1,2})$/.exec(trimmed);
+  const whole = cents && (cents[2] === "," || /[,.]/.test(cents[1])) ? cents[1] : trimmed;
+
+  const digits = whole.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+  return digits ? grouping.format(BigInt(digits)) : "";
+}
+
+/**
+ * The caret index for a grouped string: immediately after the `digitsBefore`-th digit,
+ * clamped to the text. Used by the shared money input so editing `1.500.000` mid-string
+ * keeps the cursor by digit position instead of jumping to the end.
+ */
+export function rupiahCaretIndex(formatted: string, digitsBefore: number): number {
+  if (digitsBefore <= 0) return 0;
+
+  let seen = 0;
+  for (let index = 0; index < formatted.length; index++) {
+    if (/\d/.test(formatted[index])) {
+      seen += 1;
+      if (seen === digitsBefore) return index + 1;
+    }
+  }
+
+  return formatted.length;
+}
+
+/**
  * A *statement's* printed rupiah (`Rp 1.234.567`, `1.234.567`, `1.234.567,89`,
  * `-Rp 750.000`, `(Rp 750.000)`) to integer minor units, or `null` when it is not a
  * number this app is willing to store.

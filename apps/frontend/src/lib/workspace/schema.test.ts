@@ -98,8 +98,30 @@ test("details update accepts one field, both, and refuses an empty body", () => 
   assert.equal(empty.success, false);
   assert.equal(
     empty.success === false && empty.error.issues[0]?.message,
-    "Isi tanggal pernikahan atau target anggaran yang ingin diubah.",
+    "Isi nama workspace, tanggal pernikahan, atau target anggaran yang ingin diubah.",
   );
+});
+
+test("details update accepts a name-only payload, trims it, and enforces 2–80 characters", () => {
+  const nameOnly = updateWorkspaceDetailsSchema.safeParse({ name: "  Nikah Ayu & Budi  " });
+  assert.deepEqual(nameOnly.success && nameOnly.data, {
+    name: "Nikah Ayu & Budi",
+    weddingDate: undefined,
+    budgetTargetMinor: undefined,
+  });
+
+  const tooShort = updateWorkspaceDetailsSchema.safeParse({ name: "A" });
+  assert.equal(tooShort.success === false && tooShort.error.issues[0]?.message, "Nama workspace minimal 2 karakter.");
+
+  const blank = updateWorkspaceDetailsSchema.safeParse({ name: "   " });
+  assert.equal(blank.success === false && blank.error.issues[0]?.message, "Nama workspace minimal 2 karakter.");
+
+  const tooLong = updateWorkspaceDetailsSchema.safeParse({ name: "x".repeat(81) });
+  assert.equal(tooLong.success === false && tooLong.error.issues[0]?.message, "Nama workspace maksimal 80 karakter.");
+
+  // A date/budget-only payload must NOT gain a name key — that would overwrite the column.
+  const dateOnly = updateWorkspaceDetailsSchema.safeParse({ weddingDate: "2028-01-01" });
+  assert.equal(dateOnly.success && "name" in dateOnly.data, false);
 });
 
 test("a missing required field still answers in Bahasa Indonesia", () => {

@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    // Keeps `next upgrade` on the security track. Set by the 16.5.0 security upgrade.
+    agentUpgrade: "security",
+  },
   turbopack: {
     rules: {
       "*.css": {

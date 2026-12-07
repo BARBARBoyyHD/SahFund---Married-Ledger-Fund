@@ -174,8 +174,12 @@ export function DashboardActions({
             initialBudget={initialBudget}
             isOwner={isOwner}
           />
-          <MemberList workspaceId={workspaceId} members={memberList} isOwner={isOwner} />
-          {settingsOpen ? <DeleteAccountPanel /> : null}
+          {settingsOpen ? (
+            <>
+              <MemberList workspaceId={workspaceId} members={memberList} isOwner={isOwner} />
+              <DeleteAccountPanel />
+            </>
+          ) : null}
         </div>
       </dialog>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { FormMessage } from "@/components/app/form";
 import { BUTTON_SMALL } from "@/components/app/ui";
@@ -29,8 +29,10 @@ export function MemberList({
   isOwner: boolean;
 }) {
   const router = useRouter();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function kick(member: Member) {
     if (pendingId) return;
@@ -38,6 +40,7 @@ export function MemberList({
 
     setPendingId(member.userId);
     setError(null);
+    setNotice(null);
 
     try {
       const response = await fetch(`/api/workspaces/${workspaceId}/members/${member.userId}`, {
@@ -54,6 +57,10 @@ export function MemberList({
         return;
       }
 
+      // The removed row unmounts the focused button: move focus to the section heading
+      // and announce the change, or a keyboard/SR user is dropped back to <body>.
+      setNotice("Anggota dikeluarkan.");
+      headingRef.current?.focus();
       router.refresh();
     } catch {
       setError("Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
@@ -64,7 +71,12 @@ export function MemberList({
 
   return (
     <section aria-labelledby="anggota-judul" className="mt-6 border-t border-rule pt-5">
-      <h3 id="anggota-judul" className="text-small font-bold text-ink">
+      <h3
+        id="anggota-judul"
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-small font-bold text-ink"
+      >
         Anggota
       </h3>
       <p className="mt-1 text-small text-ink-muted">
@@ -72,6 +84,14 @@ export function MemberList({
           ? "Dua orang, satu workspace. Anggota yang dikeluarkan kehilangan akses, tetapi bisa bergabung lagi dengan kode undangan yang sama."
           : "Dua orang, satu workspace. Hanya pemilik yang bisa mengeluarkan anggota."}
       </p>
+
+      <div aria-live="polite">
+        {notice ? (
+          <p className="mt-3 rounded-sm border border-emerald/20 bg-emerald-soft px-4 py-3 text-small font-semibold text-emerald">
+            {notice}
+          </p>
+        ) : null}
+      </div>
 
       <FormMessage message={error} />
 

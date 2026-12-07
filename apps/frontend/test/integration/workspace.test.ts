@@ -280,6 +280,27 @@ it("removes a member but never the owner, leaves the code, and keeps attributed 
   // The owner row and a stranger both answer "nothing deleted" — never the owner row.
   assert.equal(await removeMember(h.db, workspaceId, "u-kick-owner"), false);
   assert.equal(await removeMember(h.db, workspaceId, "u-kick-stranger"), false);
+
+  // §4 workspace scoping: a real member of workspace B is not removable through A,
+  // even though their role there is 'member' — the workspaceId predicate decides.
+  await addUser(h.binding, "u-kick-b-owner");
+  await addUser(h.binding, "u-kick-elsewhere");
+  const other = await createWorkspace(h.db, "u-kick-b-owner", { ...empty, name: "Lain" });
+  assert.equal(other.ok, true);
+  const otherId = other.ok ? other.id : "";
+  const otherCode = other.ok ? other.inviteCode : "";
+  assert.equal((await joinWorkspace(h.db, "u-kick-elsewhere", otherCode)).ok, true);
+
+  assert.equal(await removeMember(h.db, workspaceId, "u-kick-elsewhere"), false);
+  assert.deepEqual(
+    (await memberRows(otherId)).map((row) => [row.userId, row.role]).sort(),
+    [
+      ["u-kick-b-owner", "owner"],
+      ["u-kick-elsewhere", "member"],
+    ],
+    "workspace B's membership row survives",
+  );
+
   assert.equal(await removeMember(h.db, workspaceId, "u-kick-member"), true);
 
   assert.deepEqual(

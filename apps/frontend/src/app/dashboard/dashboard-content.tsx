@@ -288,6 +288,7 @@ export async function DashboardContent() {
                   inviteCode={account.inviteCode}
                   joinPath={`/join?code=${encodeURIComponent(account.inviteCode)}`}
                   isOwner={account.role === "owner"}
+                  currentUserId={session.user.id}
                   initialWeddingDate={account.weddingDate ?? ""}
                   initialBudget={
                     account.budgetTargetMinor === null

@@ -34,6 +34,7 @@ export function DashboardActions({
   inviteCode,
   joinPath,
   isOwner,
+  currentUserId,
   initialWeddingDate,
   initialBudget,
   today,
@@ -46,6 +47,7 @@ export function DashboardActions({
   inviteCode: string;
   joinPath: string;
   isOwner: boolean;
+  currentUserId: string;
   initialWeddingDate: string;
   initialBudget: string;
   today: string;
@@ -122,6 +124,7 @@ export function DashboardActions({
             today={today}
             categories={categories}
             members={members}
+            currentUserId={currentUserId}
             onSaved={() => manualDialog.current?.close()}
           />
         </div>

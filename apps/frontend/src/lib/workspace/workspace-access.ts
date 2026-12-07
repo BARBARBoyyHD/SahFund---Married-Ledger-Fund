@@ -12,6 +12,7 @@ import { requireSession } from "@/lib/session";
  */
 export type WorkspaceContext = {
   workspaceId: string;
+  userId: string;
   name: string;
   weddingDate: string | null;
   budgetTargetMinor: bigint | null;
@@ -23,6 +24,7 @@ export async function readWorkspace(userId: string): Promise<WorkspaceContext | 
   const [row] = await getDb()
     .select({
       workspaceId: workspaces.id,
+      userId: members.userId,
       name: workspaces.name,
       weddingDate: workspaces.weddingDate,
       budgetTargetMinor: workspaces.budgetTargetMinor,

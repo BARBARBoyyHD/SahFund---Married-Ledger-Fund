@@ -33,39 +33,49 @@ function focusFirstInvalid(errors: FieldErrors<CreateManualTransactionFormValues
   if (first) document.getElementById(FIELD_ID[first])?.focus();
 }
 
-function initialValues(today: string): CreateManualTransactionFormValues {
+function initialValues(
+  today: string,
+  currentUserId: string,
+  members: { id: string }[],
+): CreateManualTransactionFormValues {
   return {
     occurredOn: today,
     description: "",
     direction: "out",
     amount: "",
     categoryId: "",
-    memberId: "",
+    // The signed-in user is the default attribution, but only when their row is in the
+    // select — a value with no matching option would render as a blank select.
+    memberId: members.some((member) => member.id === currentUserId) ? currentUserId : "",
   };
 }
 
 /**
  * US-21: manual cash / other-bank entry. The direction select makes the sign explicit —
  * "Uang keluar" stores a negative `amountMinor`, "Uang masuk" a positive one — so the
- * user never types a minus sign. Validates with the same schema the handler runs, then
- * refreshes the server component so the hero, cards and feed re-read D1.
+ * user never types a minus sign. The Anggota select defaults to the signed-in user
+ * (whoever enters the row is attributed until they pick the partner or "Tanpa anggota").
+ * Validates with the same schema the handler runs, then refreshes the server component
+ * so the hero, cards and feed re-read D1.
  */
 export function ManualTransactionForm({
   workspaceId,
   today,
   categories,
   members,
+  currentUserId,
   onSaved,
 }: {
   workspaceId: string;
   today: string;
   categories: { id: string; name: string }[];
   members: { id: string; name: string }[];
+  currentUserId: string;
   onSaved: () => void;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<CreateManualTransactionFormValues>(() =>
-    initialValues(today),
+    initialValues(today, currentUserId, members),
   );
   const [errors, setErrors] = useState<FieldErrors<CreateManualTransactionFormValues>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -113,7 +123,7 @@ export function ManualTransactionForm({
         return;
       }
 
-      setValues(initialValues(today));
+      setValues(initialValues(today, currentUserId, members));
       router.refresh();
       onSaved();
     } catch {
@@ -221,14 +231,22 @@ export function ManualTransactionForm({
         </select>
       </Field>
 
-      <Field id="anggota-transaksi" label="Anggota" error={errors.memberId}>
+      <Field
+        id="anggota-transaksi"
+        label="Anggota"
+        hint="Otomatis mengikuti akun yang login. Ganti kalau mencatat atas nama pasangan."
+        error={errors.memberId}
+      >
         <select
           id="anggota-transaksi"
           name="memberId"
           value={values.memberId ?? ""}
           onChange={(event) => set("memberId", event.target.value)}
           aria-invalid={Boolean(errors.memberId)}
-          aria-describedby={describedBy("anggota-transaksi", { error: errors.memberId })}
+          aria-describedby={describedBy("anggota-transaksi", {
+            hint: true,
+            error: errors.memberId,
+          })}
           className={inputClass(errors.memberId)}
         >
           <option value="">Tanpa anggota</option>

@@ -288,7 +288,6 @@ export async function DashboardContent() {
                   inviteCode={account.inviteCode}
                   joinPath={`/join?code=${encodeURIComponent(account.inviteCode)}`}
                   isOwner={account.role === "owner"}
-                  currentUserId={session.user.id}
                   initialWeddingDate={account.weddingDate ?? ""}
                   initialBudget={
                     account.budgetTargetMinor === null
@@ -297,10 +296,6 @@ export async function DashboardContent() {
                   }
                   today={todayIso}
                   categories={budgetRows.map((row) => ({ id: row.id, name: row.name }))}
-                  members={memberRows.map((member) => ({
-                    id: member.userId,
-                    name: member.name,
-                  }))}
                   memberList={memberRows.map((member) => ({
                     userId: member.userId,
                     name: member.name,

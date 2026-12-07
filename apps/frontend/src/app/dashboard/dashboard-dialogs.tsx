@@ -34,12 +34,10 @@ export function DashboardActions({
   inviteCode,
   joinPath,
   isOwner,
-  currentUserId,
   initialWeddingDate,
   initialBudget,
   today,
   categories,
-  members,
   memberList,
 }: {
   workspaceId: string;
@@ -47,12 +45,10 @@ export function DashboardActions({
   inviteCode: string;
   joinPath: string;
   isOwner: boolean;
-  currentUserId: string;
   initialWeddingDate: string;
   initialBudget: string;
   today: string;
   categories: { id: string; name: string }[];
-  members: { id: string; name: string }[];
   memberList: { userId: string; name: string; role: string }[];
 }) {
   const manualDialog = useRef<HTMLDialogElement>(null);
@@ -123,8 +119,6 @@ export function DashboardActions({
             workspaceId={workspaceId}
             today={today}
             categories={categories}
-            members={members}
-            currentUserId={currentUserId}
             onSaved={() => manualDialog.current?.close()}
           />
         </div>

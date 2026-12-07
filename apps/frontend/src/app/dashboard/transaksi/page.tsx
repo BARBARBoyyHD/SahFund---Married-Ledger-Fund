@@ -108,8 +108,6 @@ async function TransaksiContent({ searchParams }: { searchParams: SearchParams }
               workspaceId={workspaceId}
               today={jakartaDay(new Date())}
               categories={categoryRows}
-              members={memberOptions}
-              currentUserId={workspace.userId}
             />
             <ExportButton workspaceId={workspaceId} />
             <SignOutButton />

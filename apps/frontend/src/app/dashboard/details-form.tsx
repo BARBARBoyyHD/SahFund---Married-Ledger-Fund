@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
 import {
@@ -183,15 +184,13 @@ export function DetailsForm({
         hint="Tulis angka rupiah, misalnya 50.000.000. Kosongkan untuk menghapus target."
         error={errors.budgetTarget}
       >
-        <input
+        <MoneyInput
           id="target-anggaran"
           name="budgetTarget"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="50.000.000"
           value={values.budgetTarget ?? ""}
-          onChange={(event) => set("budgetTarget")(event.target.value)}
+          onValueChange={set("budgetTarget")}
           aria-invalid={Boolean(errors.budgetTarget)}
           aria-describedby={describedBy("target-anggaran", {
             hint: true,

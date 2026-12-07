@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { createCommitmentSchema, type CreateCommitmentFormValues } from "@/lib/commitments/commitment-schema";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
@@ -151,15 +152,13 @@ export function CommitmentForm({
         hint="Tulis angka rupiah, misalnya 30.000.000."
         error={errors.total}
       >
-        <input
+        <MoneyInput
           id="total-komitmen"
           name="total"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="30.000.000"
           value={values.total}
-          onChange={(event) => set("total", event.target.value)}
+          onValueChange={(next) => set("total", next)}
           aria-invalid={Boolean(errors.total)}
           aria-describedby={describedBy("total-komitmen", { hint: true, error: errors.total })}
           className={inputClass(errors.total)}
@@ -172,15 +171,13 @@ export function CommitmentForm({
         hint="DP atau pelunasan yang sudah dibayar. Kosongkan kalau belum ada."
         error={errors.paid}
       >
-        <input
+        <MoneyInput
           id="terbayar-komitmen"
           name="paid"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="0"
           value={values.paid ?? ""}
-          onChange={(event) => set("paid", event.target.value)}
+          onValueChange={(next) => set("paid", next)}
           aria-invalid={Boolean(errors.paid)}
           aria-describedby={describedBy("terbayar-komitmen", { hint: true, error: errors.paid })}
           className={inputClass(errors.paid)}

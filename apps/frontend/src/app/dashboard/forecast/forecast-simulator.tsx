@@ -5,6 +5,7 @@ import { useState } from "react";
 import { forecast } from "@/core/forecast";
 import { formatDate, formatRupiah, parseRupiahInput, rupiahToMinor } from "@/core/money";
 import { INPUT } from "@/components/landing/ui";
+import { MoneyInput } from "@/components/app/money-input";
 
 /**
  * US-31 / BRD FR-10: the simulator. It imports the one `forecast()` implementation and
@@ -99,14 +100,12 @@ export function ForecastSimulator({
           <label htmlFor="setoran-bulanan" className="block text-small font-bold text-ink">
             Rencana tabungan per bulan
           </label>
-          <input
+          <MoneyInput
             id="setoran-bulanan"
             name="setoranBulanan"
-            type="text"
-            inputMode="numeric"
             autoComplete="off"
             value={depositText}
-            onChange={(event) => setDepositText(event.target.value)}
+            onValueChange={setDepositText}
             aria-invalid={invalid}
             aria-describedby="setoran-bulanan-hint"
             className={`${INPUT} mt-2 border-gold-line focus:border-emerald`}

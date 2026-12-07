@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 
 import { DIALOG_CLASS, DialogHeading } from "@/components/app/dialog";
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_SMALL } from "@/components/app/ui";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { formatRupiah } from "@/core/money";
@@ -131,16 +132,14 @@ export function BudgetAction({
             hint="Tulis angka rupiah, misalnya 12.000.000."
             error={error}
           >
-            <input
+            <MoneyInput
               id={inputId}
               name="budget"
-              type="text"
-              inputMode="numeric"
               autoComplete="off"
               placeholder="12.000.000"
               value={value}
-              onChange={(event) => {
-                setValue(event.target.value);
+              onValueChange={(next) => {
+                setValue(next);
                 setError(undefined);
               }}
               aria-invalid={Boolean(error)}

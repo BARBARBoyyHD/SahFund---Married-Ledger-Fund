@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { DIALOG_CLASS, DialogHeading } from "@/components/app/dialog";
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_SMALL } from "@/components/app/ui";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import { formatDate, formatRupiah } from "@/core/money";
@@ -314,14 +315,12 @@ export function TransactionActions({
                   hint="Tulis angka rupiah tanpa tanda minus, misalnya 250.000."
                   error={errors.amount}
                 >
-                  <input
+                  <MoneyInput
                     id={fieldId("amount")}
                     name="amount"
-                    type="text"
-                    inputMode="numeric"
                     autoComplete="off"
                     value={values.amount}
-                    onChange={(event) => set("amount", event.target.value)}
+                    onValueChange={(next) => set("amount", next)}
                     aria-invalid={Boolean(errors.amount)}
                     aria-describedby={describedBy(fieldId("amount"), {
                       hint: true,

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Field, FormMessage, describedBy, inputClass } from "@/components/app/form";
+import { MoneyInput } from "@/components/app/money-input";
 import { BUTTON_PRIMARY } from "@/components/landing/ui";
 import {
   createManualTransactionSchema,
@@ -183,15 +184,13 @@ export function ManualTransactionForm({
         hint="Tulis angka rupiah tanpa tanda minus, misalnya 250.000."
         error={errors.amount}
       >
-        <input
+        <MoneyInput
           id="nominal-transaksi"
           name="amount"
-          type="text"
-          inputMode="numeric"
           autoComplete="off"
           placeholder="250.000"
           value={values.amount}
-          onChange={(event) => set("amount", event.target.value)}
+          onValueChange={(next) => set("amount", next)}
           aria-invalid={Boolean(errors.amount)}
           aria-describedby={describedBy("nominal-transaksi", {
             hint: true,

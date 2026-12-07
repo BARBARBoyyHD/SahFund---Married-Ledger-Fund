@@ -6,8 +6,10 @@ import {
   formatInstantDate,
   formatRemaining,
   formatRupiah,
+  formatRupiahInput,
   parseRupiahInput,
   parseRupiahMinor,
+  rupiahCaretIndex,
   rupiahToMinor,
 } from "./money.ts";
 
@@ -39,6 +41,40 @@ test("formatRemaining shows a blank for no budget and an unclamped over-budget s
 test("rupiahToMinor never produces a fraction", () => {
   assert.equal(rupiahToMinor(49000), 4900000);
   assert.equal(formatRupiah(rupiahToMinor(49000)), "Rp 49.000");
+});
+
+test("formatRupiahInput groups digits while typing and strips non-digits", () => {
+  assert.equal(formatRupiahInput(""), "");
+  assert.equal(formatRupiahInput("1"), "1");
+  assert.equal(formatRupiahInput("1500"), "1.500");
+  assert.equal(formatRupiahInput("1500000"), "1.500.000");
+  assert.equal(formatRupiahInput("1000000000"), "1.000.000.000");
+
+  // A paste or another grouping style normalizes to the same digits.
+  assert.equal(formatRupiahInput("Rp 1.500.000"), "1.500.000");
+  assert.equal(formatRupiahInput("1,500,000"), "1.500.000");
+  assert.equal(formatRupiahInput("12abc"), "12");
+
+  // Leading zeros collapse to the number the user meant.
+  assert.equal(formatRupiahInput("007"), "7");
+  assert.equal(formatRupiahInput("000"), "0");
+
+  // A copied bank amount with sen keeps its whole rupiah, not a 100x value
+  // (`1.500.000,00` must never become 150.000.000).
+  assert.equal(formatRupiahInput("1.500.000,00"), "1.500.000");
+  assert.equal(formatRupiahInput("1500,00"), "1.500");
+  assert.equal(formatRupiahInput("1,500,000.00"), "1.500.000");
+  // Deleting the last digit of `1.500` gives `1.50`, which is digits, not sen.
+  assert.equal(formatRupiahInput("1.50"), "150");
+});
+
+test("rupiahCaretIndex keeps the caret by digit position, clamped", () => {
+  const formatted = "1.500.000";
+  assert.equal(rupiahCaretIndex(formatted, 0), 0);
+  assert.equal(rupiahCaretIndex(formatted, 1), 1, "after the first digit, before the dot");
+  assert.equal(rupiahCaretIndex(formatted, 4), 5, "after the fourth digit, before the next dot");
+  assert.equal(rupiahCaretIndex(formatted, 7), formatted.length, "after the last digit");
+  assert.equal(rupiahCaretIndex(formatted, 99), formatted.length);
 });
 
 test("parseRupiahInput accepts how people type rupiah and refuses fractions", () => {

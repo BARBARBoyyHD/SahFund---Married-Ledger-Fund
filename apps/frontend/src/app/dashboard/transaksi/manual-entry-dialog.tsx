@@ -48,7 +48,7 @@ export function ManualEntryDialog({
         <DialogHeading
           id="transaksi-baru-judul"
           title="Tambah transaksi manual"
-          description="Catat pembayaran tunai atau dari rekening lain. Tanpa impor."
+          description="Catat pembayaran tunai atau dari rekening lain."
           onClose={() => dialog.current?.close()}
         />
         <div className="mt-5">

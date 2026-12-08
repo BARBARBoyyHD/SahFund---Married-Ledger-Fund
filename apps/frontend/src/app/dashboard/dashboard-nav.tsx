@@ -18,10 +18,7 @@ export type DashboardSection =
   | "transaksi"
   | "laporan"
   | "komitmen"
-  | "forecast"
-  // No nav slot on purpose: a seventh item crowds the drawer. Its entry point is the
-  // "Impor mutasi" action in the dashboard header.
-  | "imports";
+  | "forecast";
 
 const NAV = [
   { key: "overview", href: "/dashboard", label: "Ringkasan", icon: "grid" },

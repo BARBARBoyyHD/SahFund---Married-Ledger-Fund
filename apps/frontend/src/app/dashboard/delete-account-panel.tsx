@@ -173,7 +173,7 @@ export function DeleteAccountPanel() {
                 Workspace “{state.owned.name}” dipakai {state.owned.memberCount} anggota.
               </p>
               <p className="mt-1 text-small text-ink-muted">
-                Menghapus akun ikut menghapus workspace itu beserta seluruh transaksi, impor,
+                Menghapus akun ikut menghapus workspace itu beserta seluruh transaksi,
                 komitmen, dan anggotanya. Pengalihan kepemilikan belum tersedia, jadi anggota lain
                 akan kehilangan akses.
               </p>

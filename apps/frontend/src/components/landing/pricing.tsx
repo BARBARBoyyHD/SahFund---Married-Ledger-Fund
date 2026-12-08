@@ -4,7 +4,7 @@ import { formatRupiah, rupiahToMinor } from "@/core/money";
 import { Container, Eyebrow, Section, BUTTON_SECONDARY } from "@/components/landing/ui";
 
 const INCLUDED = [
-  "Impor tanpa batas untuk satu pernikahan",
+  "Catatan transaksi tanpa batas untuk satu pernikahan",
   "Ekspor catatan ke CSV",
   "Tautan laporan untuk keluarga",
   "Dua orang dalam satu workspace",
@@ -40,8 +40,8 @@ export function Pricing() {
             </p>
 
             <p className="mt-6 max-w-[46ch] border-t border-gold-line pt-4 text-body text-ink-muted">
-              Mutasi kalian dibaca di perangkat sendiri: berkasnya tidak pernah
-              diunggah, dan tidak ada dokumen atau gambarnya yang disimpan.
+              Transaksi kalian tersimpan rapi di workspace dan hanya terlihat
+              oleh anggota workspace.
             </p>
 
             <ul className="mt-8 space-y-2 text-body">
@@ -54,7 +54,7 @@ export function Pricing() {
               Buat akun
             </Link>
             <p className="mt-4 text-small text-ink-muted">
-              Satu impor gratis sebelum membayar.
+              Satu workspace gratis sebelum membayar.
             </p>
           </div>
         </div>

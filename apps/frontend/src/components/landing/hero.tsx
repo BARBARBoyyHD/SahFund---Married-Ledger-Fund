@@ -6,7 +6,7 @@ import {
   BUTTON_ON_EMERALD,
   TEXT_LINK_ON_EMERALD,
 } from "@/components/landing/ui";
-import { ReconcileDemo } from "@/components/landing/reconcile-demo";
+import { LedgerDemo } from "@/components/landing/ledger-demo";
 import { SiteHeader } from "@/components/landing/site-header";
 import { CLOSING_MINOR, EXAMPLE, OPENING_MINOR, ROWS } from "@/lib/landing-demo";
 
@@ -69,8 +69,8 @@ export function Hero() {
                 className="enter mt-8 max-w-[38ch] text-body text-pearl-muted"
                 style={{ "--d": "300ms" } as CSSProperties}
               >
-                Impor mutasi rekening, cocokkan dengan saldo yang dicetak bank,
-                lalu lihat proyeksinya sampai hari H.
+                Catat pemasukan dan pengeluaran dana nikah kalian, lalu lihat
+                proyeksinya sampai hari H.
               </p>
 
               <div
@@ -97,11 +97,10 @@ export function Hero() {
                   className="pointer-events-none absolute inset-0 translate-x-4 translate-y-4 rounded-lg border border-white/15 bg-white/[0.06]"
                 />
                 <div className="relative">
-                  <ReconcileDemo
+                  <LedgerDemo
                     rows={ROWS}
                     openingMinor={OPENING_MINOR}
                     closingMinor={CLOSING_MINOR}
-                    bank={EXAMPLE.bank}
                     pocket={EXAMPLE.pocket}
                     period={EXAMPLE.period}
                   />

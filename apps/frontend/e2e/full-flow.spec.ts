@@ -14,8 +14,8 @@ import {
 
 /**
  * Task 5.1 / PEP M1 acceptance walk, one test end to end: sign-up → create → partner joins
- * by pocket code → import → report → rotate → wedding date and budget → sign-out → the
- * non-member sees nothing.
+ * by pocket code → manual entry → report → rotate → wedding date and budget → sign-out →
+ * the non-member sees nothing.
  *
  * One test on purpose: each step's precondition is the previous step's committed state,
  * and the sequence is what M1 promises. Everything runs against the local D1 the e2e
@@ -25,14 +25,7 @@ import {
 // One long walk: cold-route compiles on the dev server plus four accounts need room.
 test.describe.configure({ timeout: 240_000 });
 
-/** A CSV that reconciles row by row: each saldo is the previous saldo plus the nominal. */
-const STATEMENT = [
-  "Tanggal,Keterangan,Nominal,Saldo",
-  "2026-11-02,Setoran awal,5.000.000,5.000.000",
-  "2026-11-03,Bayar katering,-1.500.000,3.500.000",
-].join("\n");
-
-test("PEP M1: two accounts share one workspace, an import reaches the report, and an outsider sees nothing", async ({
+test("PEP M1: two accounts share one workspace, a manual entry reaches the report, and an outsider sees nothing", async ({
   browser,
 }) => {
   // --- US-01: sign-up lands on workspace creation, not on a dashboard.
@@ -68,30 +61,41 @@ test("PEP M1: two accounts share one workspace, an import reaches the report, an
   await expect(partnerInvite.getByText(/hanya pemilik workspace/i)).toBeVisible();
   await partner.page.keyboard.press("Escape");
 
-  // --- US-09–US-17: the CSV is parsed on the device, reconciles against its own balance
-  // chain, and commits. The first import is free (US-35).
-  await owner.page.goto("/dashboard/imports");
-  await waitForInteractive(owner.page, "#berkas-mutasi");
-  await owner.page.locator("#berkas-mutasi").setInputFiles({
-    name: "mutasi-november.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from(STATEMENT),
-  });
-  await owner.page.getByRole("button", { name: /lanjut ke pratinjau/i }).click();
+  // --- US-21: two manual rows through the header dialog — money in, then money out.
+  // The POST attributes each row to the signed-in owner (the form has no member field).
+  const addManual = async (values: {
+    date: string;
+    description: string;
+    direction: "in" | "out";
+    amount: string;
+  }) => {
+    await openDashboardMenu(owner.page);
+    const trigger = owner.page.getByRole("menuitem", { name: /^tambah manual$/i });
+    await waitForHydrated(trigger);
+    await trigger.click();
 
-  await expect(owner.page.getByText("Cocok dengan saldo bank")).toBeVisible();
-  await owner.page.getByRole("button", { name: /^impor 2 transaksi$/i }).click();
-  await expect(owner.page.getByRole("heading", { name: /impor tersimpan/i })).toBeVisible();
-  await expect(owner.page.getByText(/2 transaksi baru/)).toBeVisible();
+    const dialog = owner.page.getByRole("dialog", { name: /tambah transaksi manual/i });
+    await expect(dialog).toBeVisible();
+    await waitForInteractive(owner.page, "#deskripsi-transaksi");
+    await dialog.locator("#tanggal-transaksi").fill(values.date);
+    await dialog.locator("#deskripsi-transaksi").fill(values.description);
+    await dialog.locator("#jenis-transaksi").selectOption(values.direction);
+    await dialog.locator("#nominal-transaksi").fill(values.amount);
+    await dialog.getByRole("button", { name: /simpan transaksi/i }).click();
+    await expect(dialog).toBeHidden();
+  };
 
-  // --- US-25: the report reads the stored rows — money in, money out, and the
-  // unattributed line, all through `core/money.ts` (never en-US grouping).
+  await addManual({ date: "2026-11-02", description: "Setoran awal", direction: "in", amount: "5000000" });
+  await addManual({ date: "2026-11-03", description: "Bayar katering", direction: "out", amount: "1500000" });
+
+  // --- US-25: the report reads the stored rows — money in, money out, and the net for the
+  // only member who entered them, all through `core/money.ts` (never en-US grouping).
   await owner.page.goto("/dashboard/laporan");
   const kontribusi = owner.page.locator("section[aria-labelledby='kontribusi-judul']");
-  await expect(kontribusi.getByText("Belum teratribusi")).toBeVisible();
-  await expect(kontribusi).toContainText("Rp 5.000.000");
-  await expect(kontribusi).toContainText("Rp 1.500.000");
-  await expect(kontribusi).toContainText("Rp 3.500.000");
+  const ownerLine = kontribusi.locator("tr", { hasText: "Ayu Prameswari" });
+  await expect(ownerLine).toContainText("Rp 5.000.000");
+  await expect(ownerLine).toContainText("Rp 1.500.000");
+  await expect(ownerLine).toContainText("Rp 3.500.000");
 
   // --- US-07: the owner rotates; the old code is dead immediately and the members stay.
   await owner.page.goto("/dashboard");

@@ -6,8 +6,8 @@ import { dedupeHash } from "./dedupe.ts";
 /**
  * The one dedupe tuple is pinned by ERD §5 / ITA §5:
  * `sha256(workspaceId | date | time | amountMinor | balanceMinor | ref)`.
- * These tests lock the component order and the manual-row stability, so import and
- * manual entry cannot drift apart silently.
+ * These tests lock the component order and the manual-row stability, so the
+ * `UNIQUE (workspaceId, dedupeHash)` index and manual entry cannot drift apart silently.
  */
 
 const manual = {

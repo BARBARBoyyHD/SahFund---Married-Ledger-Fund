@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · SahFund",
   },
   description:
-    "SahFund mencocokkan mutasi rekening kalian dengan saldo yang dicetak bank, lalu menghitung apakah dananya cukup sampai hari H.",
+    "SahFund mencatat pemasukan dan pengeluaran dana nikah kalian, lalu menghitung apakah dananya cukup sampai hari H.",
 };
 
 /**

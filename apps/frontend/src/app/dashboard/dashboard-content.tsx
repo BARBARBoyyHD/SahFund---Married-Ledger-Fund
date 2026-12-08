@@ -22,7 +22,6 @@ import { getDb } from "@/lib/db";
 import {
   categories,
   commitments,
-  imports,
   members,
   transactions,
   user,
@@ -64,7 +63,6 @@ export async function DashboardContent() {
     recent,
     budgetRows,
     commitmentRows,
-    importRows,
   ] = await Promise.all([
     db
       .select({ userId: members.userId, role: members.role, name: user.name })
@@ -184,12 +182,6 @@ export async function DashboardContent() {
         ),
       )
       .orderBy(asc(commitments.dueOn)),
-    db
-      .select({ reconciled: imports.reconciled })
-      .from(imports)
-      .where(eq(imports.workspaceId, workspaceId))
-      .orderBy(desc(imports.createdAt))
-      .limit(1),
   ]);
 
   const totals = totalsRows[0];
@@ -239,8 +231,6 @@ export async function DashboardContent() {
   }));
   const unattributed = contributionByMember.get("") ?? 0;
   const contributedTotal = allocation.reduce((sumMinor, member) => sumMinor + member.total, 0) + unattributed;
-
-  const lastImport = importRows[0];
 
   return (
     <div className="dashboard-shell flex flex-col bg-pearl text-ink [--focus-ring:var(--color-emerald)] lg:h-auto lg:min-h-svh lg:flex-row">
@@ -335,7 +325,7 @@ export async function DashboardContent() {
                     </h2>
                     <p className="mt-1 max-w-[72ch] text-small text-ink-muted">
                       Proyeksi dihitung dari saldo tercatat, komitmen, dan anggaran. Mulai
-                      dengan mencatat atau mengimpor mutasi.
+                      dengan mencatat transaksi manual.
                     </p>
                   </>
                 ) : (
@@ -405,14 +395,6 @@ export async function DashboardContent() {
                   <span aria-hidden="true" className="h-px w-6 shrink-0 bg-gold" />
                   Total tabungan pernikahan
                 </h2>
-                <p className="flex items-center gap-2 text-small text-pearl-muted">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                  {lastImport
-                    ? lastImport.reconciled
-                      ? "Impor terakhir cocok dengan saldo bank"
-                      : "Impor terakhir belum cocok"
-                    : "Belum ada impor mutasi"}
-                </p>
               </div>
 
               <p className="mt-3 text-total font-extrabold tabular-nums text-pearl">
@@ -499,7 +481,7 @@ export async function DashboardContent() {
                 value={hasTransactions ? formatRupiah(thisIn) : "—"}
                 note={
                   !hasTransactions ? (
-                    "Belum ada mutasi tercatat"
+                    "Belum ada transaksi tercatat"
                   ) : inflowChange === null ? (
                     "Belum ada pembanding bulan lalu"
                   ) : (
@@ -520,7 +502,7 @@ export async function DashboardContent() {
               <StatCard
                 label="Uang keluar bulan ini"
                 value={hasTransactions ? formatRupiah(thisOut) : "—"}
-                note={hasTransactions ? "Pengeluaran tercatat bulan ini" : "Belum ada mutasi tercatat"}
+                note={hasTransactions ? "Pengeluaran tercatat bulan ini" : "Belum ada transaksi tercatat"}
               />
               <StatCard
                 label="Komitmen tertunda"
@@ -793,7 +775,7 @@ export async function DashboardContent() {
                       Transaksi terbaru
                     </h2>
                     <p className="mt-1 text-small text-ink-muted">
-                      Mutasi rekening &amp; pembayaran langsung
+                      Pemasukan &amp; pengeluaran tercatat
                     </p>
                   </div>
                   <Link href="/dashboard/transaksi" className={`${LINK} shrink-0 text-small`}>
@@ -803,8 +785,8 @@ export async function DashboardContent() {
 
                   {recent.length === 0 ? (
                     <EmptyState>
-                      Belum ada transaksi tercatat. Impor mutasi bank atau catat transaksi
-                      untuk mulai melihat angka.
+                      Belum ada transaksi tercatat. Catat transaksi lewat tombol Tambah
+                      manual untuk mulai melihat angka.
                     </EmptyState>
                   ) : (
                     <div className="card-sheen mt-4 rounded-sm border border-gold/35 px-4">
@@ -904,7 +886,7 @@ function NoWorkspace({ name }: { name: string }) {
           <Eyebrow>Langkah pertama</Eyebrow>
           <h1 className="mt-4 text-h2 font-bold text-ink">Belum ada workspace</h1>
           <p className="mt-4 text-body text-ink-muted">
-            Satu workspace menampung dana nikah kalian berdua: catatan mutasi, target
+            Satu workspace menampung dana nikah kalian berdua: catatan transaksi, target
             anggaran, dan proyeksi sampai hari H.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

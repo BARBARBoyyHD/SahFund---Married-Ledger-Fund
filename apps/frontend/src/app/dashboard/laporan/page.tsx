@@ -187,7 +187,7 @@ async function LaporanContent() {
             <h1 className="text-h2 font-bold tracking-[-0.02em] text-ink">Laporan</h1>
             <p className="mt-1 max-w-[62ch] text-small text-ink-muted">
               Siapa menyumbang berapa, dan pos mana yang sudah melewati anggaran. Semua
-              angka dihitung dari mutasi dan komitmen yang tercatat.
+              angka dihitung dari transaksi dan komitmen yang tercatat.
             </p>
           </div>
           <SignOutButton />
@@ -213,9 +213,8 @@ async function LaporanContent() {
                 Belum ada transaksi terverifikasi.
               </p>
               <p className="mt-1 text-small text-ink-muted">
-                Transaksi dari impor yang belum cocok dengan saldo bank belum dihitung di
-                laporan ini. Impor mutasi rekening atau tambah transaksi manual, lalu tandai
-                anggotanya — kontribusinya muncul di sini.
+                Tambah transaksi manual, lalu tandai anggotanya — kontribusinya muncul di
+                sini.
               </p>
             </div>
           ) : (
@@ -318,7 +317,7 @@ async function LaporanContent() {
           <p className="mt-1 text-small text-ink-muted">
             Anggaran, komitmen vendor, DP/pelunasan yang dicatat pada komitmen, dan sisanya
             per kategori. Kolom Terbayar hanya berisi pembayaran yang dicatat di komitmen
-            vendor — mutasi bank di ledger tidak menambah kolom ini. Kategori yang lewat
+            vendor — transaksi di ledger tidak menambah kolom ini. Kategori yang lewat
             anggaran ditandai, bukan dinolkan. Anggaran tiap pos bisa diatur langsung dari
             barisnya.
           </p>
@@ -452,7 +451,7 @@ async function LaporanContent() {
 
           <p className="mt-3 text-small text-ink-muted">
             Sisa = anggaran − terbayar. Terbayar hanya menghitung DP dan pelunasan yang
-            dicatat pada komitmen vendor; mutasi bank di ledger tidak menambah kolom ini
+            dicatat pada komitmen vendor; transaksi di ledger tidak menambah kolom ini
             (transaksi itu tetap tampil di laporan kontribusi). Komitmen adalah nilai
             kontrak vendor yang belum tentu sudah keluar dari rekening. Kategori tanpa
             anggaran menampilkan “—”, bukan nol.
@@ -469,7 +468,7 @@ async function LaporanContent() {
             </h2>
             <p className="mt-1 max-w-[75ch] text-small text-ink-muted">
               Angka yang dihitung di total tabel anggaran adalah <strong>Terbayar dari
-              komitmen</strong>. Transaksi mutasi yang cocok di bawah ini tidak ditambahkan
+              komitmen</strong>. Transaksi yang cocok di bawah ini tidak ditambahkan
               ke kolom Terbayar, tetapi tetap terhitung sebagai uang keluar di laporan
               kontribusi dan saldo kas — jadi jangan menjumlahkan kedua laporan.
             </p>
@@ -494,7 +493,7 @@ async function LaporanContent() {
                       </span>
                     </p>
                     <p className="mt-0.5 text-ink-muted">
-                      Cocok dengan mutasi{" "}
+                      Cocok dengan transaksi{" "}
                       {ledger ? (
                         <>
                           <span className="whitespace-nowrap tabular-nums">

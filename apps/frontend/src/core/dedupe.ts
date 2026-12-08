@@ -1,15 +1,12 @@
 import { createHash } from "node:crypto";
 
-import { transactionTuple } from "./statement.ts";
-
 /**
  * The one dedupe implementation (AGENTS §3/§7). The tuple is pinned by ERD §5 and
  * ITA §5: `sha256(workspaceId | date | time | amountMinor | balanceMinor | ref)`.
  *
  * Pure and deterministic: the same components always produce the same 64-char hex,
- * which is what lets `UNIQUE (workspaceId, dedupeHash)` absorb a re-import or refuse a
- * duplicate manual row. The hash is computed app-side because SQLite/D1 has no sha256()
- * (rule P6). Import, re-import and manual entry all call this function.
+ * which is what lets `UNIQUE (workspaceId, dedupeHash)` refuse a duplicate manual row.
+ * The hash is computed app-side because SQLite/D1 has no sha256() (rule P6).
  */
 export type DedupeInput = {
   workspaceId: string;
@@ -25,9 +22,13 @@ export type DedupeInput = {
   ref: string;
 };
 
+/** The pinned tuple's statement-side fields, in order (ERD §5 / ITA §5). */
+function transactionTuple(input: DedupeInput): string {
+  return [input.date, input.time, String(input.amountMinor), String(input.balanceMinor), input.ref].join("|");
+}
+
 export function dedupeHash(input: DedupeInput): string {
-  // Field order lives in `core/statement.ts#transactionTuple`; the workspace prefix is
-  // what makes the same statement safe to import into two different workspaces.
+  // The workspace prefix is what makes the same row safe to record in two workspaces.
   return createHash("sha256")
     .update(`${input.workspaceId}|${transactionTuple(input)}`)
     .digest("hex");

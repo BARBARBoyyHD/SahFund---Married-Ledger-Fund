@@ -18,7 +18,6 @@ export type DemoRow = {
 
 export const EXAMPLE = {
   couple: "Ayu & Budi",
-  bank: "Bank Jago",
   pocket: "Dana Nikah",
   period: "Agustus 2026",
   asOf: "3 November 2026",
@@ -58,7 +57,7 @@ export const ROWS: DemoRow[] = [
   },
 ];
 
-/** The closing balance the bank itself printed — the number the gate compares against. */
+/** The ledger's closing balance — the number the forecast reads. */
 export const CLOSING_MINOR = ROWS.reduce(
   (sum, row) => sum + row.amountMinor,
   OPENING_MINOR,

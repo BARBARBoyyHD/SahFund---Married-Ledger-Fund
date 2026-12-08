@@ -9,25 +9,10 @@ const LIST_PRICE = formatRupiah(rupiahToMinor(99_000));
 
 const QUESTIONS = [
   {
-    question: "Apakah berkas mutasi saya diunggah?",
-    answer:
-      "Tidak. PDF mutasi dibaca di perangkat kalian; yang dikirim ke server hanya baris transaksi yang sudah dinormalisasi. Tidak ada dokumen atau gambar yang disimpan.",
-  },
-  {
-    question: "Bank apa saja yang didukung?",
-    answer:
-      "Bank Jago lewat PDF, dan bank lain lewat ekspor CSV atau Excel dengan pemetaan kolom. Mutasi hasil pindai atau foto belum didukung.",
-  },
-  {
     question: "Apakah ini langganan?",
     // TODO(payment): drop the "pembelian belum tersedia" tail when PAYMENT_ENABLED — see docs/projects/NOTE-payment-disabled.md
     answer:
       `Bukan. Rencananya sekali bayar per pernikahan: ${INTRO_PRICE} harga perkenalan, ${LIST_PRICE} setelahnya, tanpa tagihan berulang dan tanpa biaya per anggota. Untuk sementara pembelian belum tersedia, jadi semua fitur terbuka tanpa biaya.`,
-  },
-  {
-    question: "Bagaimana kalau saldonya tidak cocok?",
-    answer:
-      "Impor tetap tersimpan, ditandai belum cocok, dan tidak dihitung ke total sampai selisihnya diselesaikan. Jumlah selisihnya ditampilkan di halaman impor.",
   },
   {
     question: "Bisa dipakai berdua?",

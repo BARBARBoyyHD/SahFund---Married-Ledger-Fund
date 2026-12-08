@@ -53,8 +53,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             Dana nikah, tercatat berdua.
           </p>
           <p className="mt-5 max-w-[34ch] text-body text-pearl-muted">
-            Satu impor, satu angka yang cocok dengan saldo bank, dan proyeksi
-            sampai hari H.
+            Catatan pemasukan dan pengeluaran berdua, plus proyeksi sampai hari
+            H.
           </p>
         </div>
 

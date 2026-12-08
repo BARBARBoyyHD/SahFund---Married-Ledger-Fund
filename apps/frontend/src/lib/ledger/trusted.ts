@@ -4,12 +4,12 @@ import type { Db } from "../db/index.ts";
 import { imports, transactions } from "../db/schema.ts";
 
 /**
- * US-17: a flagged import (`reconciled = false`) counts toward trusted totals only
- * after the user explicitly confirms it. Every aggregate that shows money must filter
- * on this condition — a failed import is never silently mixed into a report.
+ * US-17: a flagged legacy import (`reconciled = false`) counts toward trusted totals only
+ * after explicit confirmation. The import feature is gone, so no new row can be flagged;
+ * the condition stays so historic flagged rows are never silently mixed into a report.
  *
  * The ledger *list* does not use it: those rows are shown, marked "belum cocok", and
- * become trustworthy the moment the import is confirmed.
+ * stay out of aggregate money until the data is cleaned up.
  *
  * One extra scoped read per render, then the condition joins the existing aggregate
  * queries (no per-row subquery, no N+1).

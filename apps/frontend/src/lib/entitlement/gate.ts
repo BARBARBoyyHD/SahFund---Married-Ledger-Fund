@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import type { Db } from "../db/index.ts";
-import { entitlementGrants, imports } from "../db/schema.ts";
+import { entitlementGrants } from "../db/schema.ts";
 import { ENTITLEMENT_MESSAGE } from "./messages.ts";
 import { paymentEnabled } from "./payment.ts";
 
@@ -22,27 +22,7 @@ export async function hasPaidAccess(db: Db, workspaceId: string): Promise<boolea
   return Boolean(grant);
 }
 
-/**
- * US-35: the first import is free. "First" is defined by the absence of any import
- * row for the workspace — the same rows the dashboard reads, so the free state can
- * never disagree with what the user sees. Every later import needs a grant.
- */
-export async function importGate(db: Db, workspaceId: string): Promise<Gate> {
-  // Payment is off until a gateway is chosen (B-3): the free tier is unlimited.
-  if (!paymentEnabled()) return { ok: true };
-
-  if (await hasPaidAccess(db, workspaceId)) return { ok: true };
-
-  const [priorImport] = await db
-    .select({ id: imports.id })
-    .from(imports)
-    .where(eq(imports.workspaceId, workspaceId))
-    .limit(1);
-
-  return priorImport ? { ok: false, message: ENTITLEMENT_MESSAGE.locked } : { ok: true };
-}
-
-/** US-38: export is paid-only — even a workspace that has imported nothing. */
+/** US-38: export is paid-only while the switch is on. */
 export async function exportGate(db: Db, workspaceId: string): Promise<Gate> {
   // Payment is off until a gateway is chosen (B-3): export is free for now.
   if (!paymentEnabled()) return { ok: true };

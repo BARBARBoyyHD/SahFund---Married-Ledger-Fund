@@ -99,7 +99,7 @@ async function TransaksiContent({ searchParams }: { searchParams: SearchParams }
           <div className="min-w-0">
             <h1 className="text-h2 font-bold tracking-[-0.02em] text-ink">Transaksi</h1>
             <p className="mt-1 max-w-[62ch] text-small text-ink-muted">
-              Semua mutasi dan pembayaran yang tercatat, terbaru dulu. Kategori dan
+              Semua transaksi dan pembayaran yang tercatat, terbaru dulu. Kategori dan
               anggotanya bisa diubah per baris, atau ditandai sekaligus untuk satu anggota.
             </p>
           </div>
@@ -272,11 +272,11 @@ async function TransaksiContent({ searchParams }: { searchParams: SearchParams }
               ) : (
                 <>
                   <p className="text-small font-semibold text-ink">
-                    Belum ada transaksi — impor mutasi atau tambah transaksi manual.
+                    Belum ada transaksi — tambah transaksi manual.
                   </p>
                   <p className="mt-1 text-small text-ink-muted">
-                    Mutasi rekening masuk lewat impor; pembayaran tunai atau dari rekening
-                    lain bisa dicatat lewat tombol Tambah manual di kanan atas.
+                    Catat pembayaran tunai atau dari rekening lain lewat tombol Tambah
+                    manual di kanan atas.
                   </p>
                 </>
               )}

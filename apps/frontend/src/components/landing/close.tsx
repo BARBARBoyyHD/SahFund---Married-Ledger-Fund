@@ -21,16 +21,16 @@ export function Close() {
           <h2 data-reveal className="text-display font-extrabold">
             Mulai dari
             <br />
-            satu impor.
+            satu catatan.
           </h2>
         </Container>
 
         <Container className="mt-16 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           {/* TODO(payment): restore pricing copy when PAYMENT_ENABLED — see docs/projects/NOTE-payment-disabled.md */}
           <p data-reveal className="max-w-[40ch] text-body text-pearl-muted">
-            Buat akun, impor mutasi, cocokkan dengan saldo yang dicetak bank,
-            lalu lihat proyeksinya. Semua fitur terbuka tanpa biaya; pembelian
-            belum tersedia untuk sementara.
+            Buat akun, catat pemasukan dan pengeluaran kalian, lalu lihat
+            proyeksinya. Semua fitur terbuka tanpa biaya; pembelian belum
+            tersedia untuk sementara.
           </p>
           <Link href="/login" className={`${BUTTON_ON_EMERALD} shrink-0`}>
             Buat akun

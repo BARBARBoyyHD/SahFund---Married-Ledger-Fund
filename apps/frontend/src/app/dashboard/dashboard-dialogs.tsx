@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { DIALOG_CLASS, DialogHeading } from "@/components/app/dialog";
@@ -25,7 +24,7 @@ import { MemberList } from "./member-list";
  * chrome — built-in focus trap, Escape close, backdrop, and focus restored to the
  * trigger on close. No hand-rolled focus management.
  *
- * The five header actions live behind one ellipsis button so the phone header stays a
+ * The header actions live behind one ellipsis button so the phone header stays a
  * single 40px control instead of a wrapping button wall.
  */
 export function DashboardActions({
@@ -74,9 +73,6 @@ export function DashboardActions({
             <DropdownMenuItem onClick={() => manualDialog.current?.showModal()}>
               Tambah manual
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/dashboard/imports" />}>
-              Impor mutasi
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => inviteDialog.current?.showModal()}>
               Undang pasangan
             </DropdownMenuItem>
@@ -111,7 +107,7 @@ export function DashboardActions({
         <DialogHeading
           id="transaksi-baru-judul"
           title="Tambah transaksi manual"
-          description="Catat pembayaran tunai atau dari rekening lain. Tanpa impor."
+          description="Catat pembayaran tunai atau dari rekening lain."
           onClose={() => manualDialog.current?.close()}
         />
         <div className="mt-5">

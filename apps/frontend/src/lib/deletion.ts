@@ -28,7 +28,8 @@ import {
  *
  * Rate-limit keys are not foreign-keyed (rate_limits has no FK — the table must work
  * before a session exists), so they are deleted by the workspace-keyed strings the
- * limiter actually writes: `ws:<id>` (invite) and `imp:<id>` (import).
+ * limiter writes: `ws:<id>` (invite), plus legacy `imp:<id>` keys left by the removed
+ * import feature.
  */
 function workspaceCascade(db: Db, workspaceId: string) {
   return [

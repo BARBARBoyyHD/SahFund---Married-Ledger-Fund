@@ -2,22 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { formatRupiah } from "@/core/money";
+import { formatRupiah, rupiahToMinor } from "@/core/money";
 import { Container, Eyebrow } from "@/components/landing/ui";
-import { CLOSING_MINOR, FORECAST, EXAMPLE } from "@/lib/landing-demo";
+import { FORECAST, EXAMPLE } from "@/lib/landing-demo";
 
 /**
- * The sheet's pinned section: one stage on the right, three statements on the left,
+ * The sheet's pinned section: one stage on the right, two statements on the left,
  * the fragment switching to whatever statement is being read.
  */
 const STEPS = [
   {
-    title: "Impor mutasi rekening",
-    body: "Unduh mutasi dari aplikasi bank, lalu impor berkasnya. PDF Jago dan CSV bank lain terbaca di perangkat, dan tidak ada dokumen yang diunggah.",
-  },
-  {
-    title: "Cocokkan dengan saldo bank",
-    body: "Catatan baru dihitung setelah angkanya sama dengan saldo yang dicetak bank. Kalau beda, selisihnya ditunjukkan lebih dulu.",
+    title: "Catat transaksi",
+    body: "Catat pemasukan dan pengeluaran begitu terjadi — tunai maupun dari rekening lain. Setiap baris membawa tanggal, nominal, kategori, dan siapa yang mencatatnya.",
   },
   {
     title: "Lihat proyeksi sampai hari H",
@@ -25,56 +21,29 @@ const STEPS = [
   },
 ] as const;
 
-function FragmentImport() {
+function FragmentEntry() {
   return (
     <div data-ui className="rounded-sm border border-gold card-sheen bg-surface p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-semibold">mutasi-jago-agustus.pdf</p>
-          <p className="mt-1 text-small text-ink-muted">
-            38 transaksi · 1 halaman
-          </p>
-        </div>
-        <p className="shrink-0 text-small font-bold text-emerald">Terbaca</p>
-      </div>
-      <p className="mt-4 text-small text-ink-muted">
-        Dibaca di perangkat ini. Tidak ada dokumen yang dikirim ke server.
-      </p>
-      <div className="mt-4 rounded-xs bg-emerald-soft p-3 text-small text-ink-muted">
-        Bank lain? Ekspor CSV atau Excel, lalu petakan kolomnya sekali.
-      </div>
-    </div>
-  );
-}
-
-function FragmentReconcile() {
-  return (
-    <div data-ui className="rounded-sm border border-gold card-sheen bg-surface p-5">
-      <dl className="space-y-1 text-small">
+      <p className="font-semibold">Tambah transaksi manual</p>
+      <dl className="mt-3 space-y-2 text-small">
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-ink-muted">Saldo menurut catatan</dt>
-          <dd className="font-semibold tabular-nums">
-            {formatRupiah(CLOSING_MINOR)}
-          </dd>
+          <dt className="text-ink-muted">Deskripsi</dt>
+          <dd className="truncate font-semibold">DP Katering Dapur Ibu</dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-ink-muted">Saldo tercetak bank</dt>
-          <dd className="font-semibold tabular-nums">
-            {formatRupiah(CLOSING_MINOR)}
+          <dt className="text-ink-muted">Jenis</dt>
+          <dd className="font-semibold">Uang keluar</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-ink-muted">Nominal</dt>
+          <dd className="font-bold tabular-nums">
+            {formatRupiah(-rupiahToMinor(5_000_000))}
           </dd>
         </div>
       </dl>
-      <p className="mt-4 inline-flex items-center gap-2 font-bold text-emerald">
-        <span
-          aria-hidden="true"
-          className="inline-block size-2.5 rounded-[3px] bg-emerald"
-        />
-        Cocok dengan saldo bank.
-      </p>
-      <p className="mt-4 text-small text-ink-muted">
-        Impor yang belum cocok tetap tersimpan, ditandai, dan tidak dihitung ke
-        total.
-      </p>
+      <div className="mt-4 rounded-xs bg-emerald-soft p-3 text-small text-ink-muted">
+        Tersimpan ke catatan kalian, langsung terlihat oleh pasangan.
+      </div>
     </div>
   );
 }
@@ -100,7 +69,7 @@ function FragmentForecast() {
   );
 }
 
-const FRAGMENTS = [FragmentImport, FragmentReconcile, FragmentForecast];
+const FRAGMENTS = [FragmentEntry, FragmentForecast];
 
 export function Steps() {
   const [active, setActive] = useState(0);

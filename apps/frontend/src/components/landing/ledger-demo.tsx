@@ -1,9 +1,6 @@
-"use client";
-
 import type { CSSProperties } from "react";
-import { useId, useState } from "react";
 
-import { formatRupiah, rupiahToMinor } from "@/core/money";
+import { formatRupiah } from "@/core/money";
 import { MemberChip } from "@/components/landing/member-chip";
 import type { DemoRow } from "@/lib/landing-demo";
 
@@ -11,46 +8,35 @@ type Props = {
   rows: DemoRow[];
   openingMinor: number;
   closingMinor: number;
-  bank: string;
   pocket: string;
   period: string;
 };
 
 /**
- * The product's own gate, live: the closing balance the bank printed is the only number
- * that may enter the ledger. Everything below it is marketing copy until it reads cocok.
+ * The ledger as the couple reads it: every row carries its contributor, and the running
+ * total that feeds the forecast sits underneath.
  */
-export function ReconcileDemo({
+export function LedgerDemo({
   rows,
   openingMinor,
   closingMinor,
-  bank,
   pocket,
   period,
 }: Props) {
-  const inputId = useId();
-  const statusId = useId();
-  const [digits, setDigits] = useState("");
-  const typedMinor = digits ? rupiahToMinor(Number(digits)) : null;
-  const matched = typedMinor === closingMinor;
-  const difference = typedMinor === null ? 0 : typedMinor - closingMinor;
-
   return (
     <div
       data-ui
       className="rounded-md border border-gold bg-surface px-4 py-5 text-ink shadow-card lg:px-7 lg:py-6"
     >
       <div className="flex items-baseline justify-between gap-4">
-        <p className="font-bold">
-          {bank} · {pocket}
-        </p>
+        <p className="font-bold">{pocket}</p>
         <p className="text-small text-ink-muted">Contoh</p>
       </div>
       <p className="mt-1 text-small text-ink-muted">{period}</p>
 
       <table className="mt-4 w-full border-collapse text-small">
         <caption className="sr-only">
-          Contoh mutasi rekening {pocket} {period}
+          Contoh catatan transaksi {pocket} {period}
         </caption>
         <tbody>
           {rows.map((row, index) => (
@@ -96,51 +82,12 @@ export function ReconcileDemo({
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-ink-muted">Saldo menurut catatan</dt>
+          <dt className="text-ink-muted">Saldo tercatat</dt>
           <dd className="font-bold tabular-nums">
             {formatRupiah(closingMinor)}
           </dd>
         </div>
       </dl>
-
-      <div className="mt-5 rounded-sm bg-emerald-soft p-4">
-        <label htmlFor={inputId} className="block text-small font-bold">
-          Saldo terakhir di aplikasi bank
-        </label>
-        <input
-          id={inputId}
-          value={digits ? formatRupiah(rupiahToMinor(Number(digits))) : ""}
-          onChange={(event) =>
-            setDigits(event.target.value.replace(/\D/g, "").slice(0, 13))
-          }
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder={formatRupiah(0)}
-          aria-describedby={statusId}
-          aria-invalid={typedMinor !== null && !matched}
-          className="mt-2 h-11 w-full rounded-sm border border-gold-line bg-surface px-3 text-body font-semibold tabular-nums outline-none transition-colors focus:border-emerald focus:ring-2 focus:ring-emerald/25"
-        />
-        <p id={statusId} aria-live="polite" className="mt-2 text-small">
-          {typedMinor === null ? (
-            <span className="text-ink-muted">
-              Masukkan saldo dari aplikasi bank untuk mencocokkan.
-            </span>
-          ) : matched ? (
-            <span className="inline-flex items-center gap-2 font-bold text-emerald">
-              <span
-                aria-hidden="true"
-                className="inline-block size-2.5 rounded-[3px] bg-emerald"
-              />
-              Cocok dengan saldo bank.
-            </span>
-          ) : (
-            <span className="font-semibold text-danger">
-              Belum cocok. Selisih {formatRupiah(Math.abs(difference))} dari
-              catatan.
-            </span>
-          )}
-        </p>
-      </div>
     </div>
   );
 }
